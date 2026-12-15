@@ -223,7 +223,8 @@ textarea:focus-visible {
 .anchor-dots {
   position: fixed;
   right: 58px;
-  top: 543px;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 30;
   display: flex;
   flex-direction: column;
@@ -262,27 +263,32 @@ textarea:focus-visible {
    ============================================================ */
 .hero {
   position: relative;
-  height: 1300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: min(calc(100vh - 137px), 760px);
+  height: min(calc(100svh - 137px), 760px);
+  min-height: 460px;
   min-width: 980px;
+  padding: 0 24px;
   overflow: hidden;
 }
 
 .hero-title {
-  width: 980px;
-  margin: 301px auto -25px;
-  font: 140px/1.1 var(--font-museo);
+  margin: 0;
+  font: 140px/1.04 var(--font-museo);
   font-weight: 700;
   color: var(--white);
   text-align: center;
-  letter-spacing: normal;
 }
 
 .hero-subtitle {
-  width: 660px;
-  margin: 0 auto 10px;
-  font: 24px/1.2 var(--font-avenir);
+  margin: 18px 0 0;
+  font: 24px/1.3 var(--font-avenir);
   color: var(--white);
   text-align: center;
+  letter-spacing: 0.04em;
 }
 
 .hero-scroll {
@@ -322,8 +328,8 @@ textarea:focus-visible {
    ============================================================ */
 .projects {
   background: var(--white);
-  padding-top: 72px;
-  padding-bottom: 91px;
+  padding-top: 56px;
+  padding-bottom: 64px;
 }
 
 .projects-title {
@@ -335,7 +341,7 @@ textarea:focus-visible {
 }
 
 .projects .divider-dots {
-  margin-top: 29px;
+  margin-top: 20px;
 }
 
 .projects .divider-dots circle {
@@ -344,17 +350,17 @@ textarea:focus-visible {
 
 /* --- Rencana Program (Projects section) --------------------- */
 .plan-group {
-  margin-top: 68px;
+  margin-top: 54px;
 }
 .plan-group:first-of-type {
-  margin-top: 72px;
+  margin-top: 46px;
 }
 
 .plan-group-head {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 0 0 26px;
+  margin: 0 0 20px;
 }
 
 .plan-group-num {
@@ -388,7 +394,7 @@ textarea:focus-visible {
 .plan-list {
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 22px;
 }
 
 .plan-card {
@@ -449,7 +455,7 @@ textarea:focus-visible {
 .plan-body {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 24px 28px 22px;
+  padding: 22px 26px 20px;
 }
 
 .plan-head {
@@ -604,9 +610,8 @@ textarea:focus-visible {
    Info section  (purple #461780, min-h1183)
    ============================================================ */
 .info {
-  background: var(#ffffff);
-  min-height: 1183px;
-  padding-top: 100px;
+  background: transparent;
+  padding: 64px 0 72px;
 }
 
 .info-title {
@@ -1322,23 +1327,59 @@ textarea:focus-visible {
     margin-left: 16px;
     margin-right: 16px;
   }
+  /* compact header bar: logo left · nav right, centered vertically */
+  .site-header {
+    height: 80px;
+  }
+  .site-header .container-980 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 80px;
+  }
+  .site-header .logo {
+    position: static;
+    flex: none;
+    width: 48px;
+    height: 48px;
+  }
+  .site-header .logo svg,
+  .site-header .logo img {
+    width: 48px;
+    height: 48px;
+  }
+  .site-nav {
+    position: static;
+    align-items: center;
+  }
+  .site-nav a {
+    padding: 0 10px;
+    line-height: 40px;
+  }
   .hero {
-    height: 560px;
+    height: auto;
+    min-height: 340px;
+    padding: 56px 16px;
   }
   .hero-title {
-    width: auto;
-    margin-top: 150px;
-    font-size: 64px;
+    font-size: clamp(56px, 16vw, 84px);
   }
   .hero-subtitle {
-    width: auto;
-    font-size: 18px;
+    margin-top: 12px;
+    font-size: 17px;
+    letter-spacing: 0.03em;
   }
   .projects-title {
     font-size: 44px;
   }
+  .projects {
+    padding-top: 40px;
+    padding-bottom: 48px;
+  }
+  .plan-group { margin-top: 40px; }
+  .plan-group:first-of-type { margin-top: 36px; }
   .info {
-    min-height: 560px;
+    padding: 48px 0 56px;
   }
   .info-address {
     width: auto;
