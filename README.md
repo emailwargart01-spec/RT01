@@ -86,6 +86,33 @@ account to its own documents.
 Until Firestore is set up, login and Kas RT keep working as before; the Devices list
 just shows a notice telling you to create the database / publish the rules.
 
+## Projects section — Rencana Program
+
+The Projects section on `/` lists the RT's program plans: 3 numbered groups
+(infrastructure, badminton facility, youth & sports) with 7 cards. All the
+text lives in the `GROUPS` array at the top of `src/components/ProjectsSection.tsx`
+— edit wording, bullets, votes or checklist steps there.
+
+**Photos — drop a file, it appears.** Each program has a fixed file name
+(the name *is* the position, there is no code to touch):
+
+| Program | File to add in `public/images/projects/` |
+| --- | --- |
+| 1A Drainase | `drainase.webp` |
+| 1B Jaring saung | `jaring-saung.webp` |
+| 1C Sumur bor | `sumur-bor.webp` |
+| 2A Pagar & atap | `pagar-atap-badminton.webp` |
+| 2B Kebersihan lapangan | `kebersihan-lapangan.webp` |
+| 3A Karang Taruna | `karang-taruna.webp` |
+| 3B Turnamen bulutangkis | `turnamen-bulutangkis.webp` |
+
+`.webp` is tried first, then `.jpg`, `.jpeg`, `.png` — any of them works; WebP is
+~25–35% smaller at the same quality and every current browser supports it
+(use WebP when you can). Landscape photos (4:3–16:10, ~1200 px wide) look best.
+Commit + push the file and it shows on the site; until a file exists the card
+shows a dashed placeholder with the exact file name to upload. Full table also
+in `public/images/projects/README.md`.
+
 ## Kas RT data (no API keys)
 
 The Kas RT page reads the ledger from the **static file `public/KAS_RT.csv`**
@@ -147,7 +174,7 @@ src/
 │   ├── chrome.tsx          # logo, nav header, side dots, footer, chevrons
 │   ├── Hero.tsx
 │   ├── KasSection.tsx      # Kas RT table: view + inline editor
-│   ├── ProjectsSection.tsx # the 5 project bands (used by / and /kas-rt)
+│   ├── ProjectsSection.tsx # Rencana Program cards (content in the GROUPS array)
 │   └── InfoSection.tsx     # info + contact form (on / only)
 ├── lib/
 │   ├── kasCsv.ts           # parse/serialise public/KAS_RT.csv
