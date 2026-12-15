@@ -1,0 +1,897 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Fonts — same sources the original WIX page loads
+   ============================================================ */
+@font-face {
+  font-family: "museo-w01-700";
+  src: url("https://static.parastorage.com/fonts/v2/e7793d7d-669f-464d-9e4d-f2b5c71cd178/v1/museo-w05-700.woff2")
+    format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "museo-w01-700";
+  src: url("https://static.parastorage.com/fonts/v2/e7793d7d-669f-464d-9e4d-f2b5c71cd178/v1/museo-w01-700.woff2")
+    format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "avenir-lt-w01_35-light1475496";
+  src: url("https://static.parastorage.com/fonts/v2/af36905f-3c92-4ef9-b0c1-f91432f16ac1/v1/avenir-lt-w05_35-light.woff2")
+    format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "avenir-lt-w01_35-light1475496";
+  src: url("https://static.parastorage.com/fonts/v2/af36905f-3c92-4ef9-b0c1-f91432f16ac1/v1/avenir-lt-w01_35-light1475496.woff2")
+    format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "din-next-w01-light";
+  src: url("https://static.parastorage.com/fonts/v2/eca8b0cd-45d8-43cf-aee7-ca462bc5497c/v1/din-next-w10-light.woff2")
+    format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "din-next-w01-light";
+  src: url("https://static.parastorage.com/fonts/v2/eca8b0cd-45d8-43cf-aee7-ca462bc5497c/v1/din-next-w02-light.woff2")
+    format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "din-next-w01-light";
+  src: url("https://static.parastorage.com/fonts/v2/eca8b0cd-45d8-43cf-aee7-ca462bc5497c/v1/din-next-w01-light.woff2")
+    format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================================================
+   Design tokens (from the original WIX theme)
+   ============================================================ */
+:root {
+  --input-border: #c6b1df;
+  --font-museo: "museo-w01-700", serif;
+  --font-avenir: "avenir-lt-w01_35-light1475496", sans-serif;
+  --font-din: "din-next-w01-light", sans-serif;
+  --font-open-sans: "Open Sans", sans-serif;
+
+  --purple: #6ec8fc; /* color_42 — header, info, headings, body text */
+  --purple-deep: #fae2e2; /* page background overlay / divider dots */
+  --teal: #71b6bd; /* color_32 — active nav item */
+  --lavender: #a38bc0; /* color_43 — link hover */
+  --white: #0a0a0a; /* color_36 */
+  --footer-bg: #f7f7f7;
+  --submit-bg: rgba(124, 94, 160, 0.23);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #ffffff;
+  color: var(--purple);
+  font-family: var(--font-avenir);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Fixed page background: the purple portrait at 71% opacity over #4B0B73
+   (identical to the original pageBackground layer) */
+/* fixed purple underlay (same layering as the original page) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--purple-deep);
+  pointer-events: none;
+}
+
+/* fixed hero photo on top of the underlay, at the original 0.71 opacity */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("/images/hero-bg.jpg") center center / cover no-repeat;
+  opacity: 0.71;
+  pointer-events: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 4px;
+}
+
+/* Every band of the page keeps the original 980px content column */
+.section {
+  position: relative;
+  min-width: 980px;
+}
+
+.container-980 {
+  width: 980px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* ============================================================
+   Header  (h137, bg #461780)
+   ============================================================ */
+.site-header {
+  position: relative;
+  height: 137px;
+  background: var(--purple);
+  z-index: 20;
+}
+
+.site-header .logo {
+  position: absolute;
+  left: 5px;
+  top: 25px;
+  width: 76px;
+  height: 76px;
+  display: block;
+}
+
+.site-header .logo svg,
+.site-header .logo img {
+  width: 76px;
+  height: 76px;
+  display: block;
+  object-fit: contain;
+}
+
+.site-header .logo-d {
+  position: absolute;
+  left: 24px;
+  top: 39px;
+  margin: 0;
+  font: bold 48px/normal var(--font-museo);
+  color: var(--white);
+  font-weight: 700;
+}
+
+.site-nav {
+  position: absolute;
+  right: 0;
+  top: 38px;
+  display: flex;
+  align-items: flex-start;
+}
+
+.site-nav a {
+  display: block;
+  padding: 0 15px;
+  font: 14px/50px var(--font-museo);
+  color: var(--white);
+  transition: color 0.4s ease 0s;
+  white-space: nowrap;
+}
+
+.site-nav a:hover {
+  color: var(--teal);
+}
+
+.site-nav a.is-active {
+  color: var(--teal);
+}
+
+/* ============================================================
+   Anchor dots (fixed, right side)
+   ============================================================ */
+.anchor-dots {
+  position: fixed;
+  right: 58px;
+  top: 543px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.anchor-dots button {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: block;
+}
+
+.anchor-dots svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+.anchor-dots circle {
+  fill: transparent;
+  stroke: var(--white);
+  stroke-width: 4;
+  transition: fill 0.3s ease;
+}
+
+.anchor-dots button.is-active circle {
+  fill: var(--white);
+}
+
+/* ============================================================
+   Hero  (h1300)
+   ============================================================ */
+.hero {
+  position: relative;
+  height: 1300px;
+  min-width: 980px;
+  overflow: hidden;
+}
+
+.hero-title {
+  width: 980px;
+  margin: 301px auto -25px;
+  font: 140px/1.1 var(--font-museo);
+  font-weight: 700;
+  color: var(--white);
+  text-align: center;
+  letter-spacing: normal;
+}
+
+.hero-subtitle {
+  width: 660px;
+  margin: 0 auto 10px;
+  font: 24px/1.2 var(--font-avenir);
+  color: var(--white);
+  text-align: center;
+}
+
+.hero-scroll {
+  position: absolute;
+  left: 50%;
+  top: 865px;
+  transform: translateX(-50%);
+  width: 27px;
+  height: 15px;
+  display: block;
+}
+
+.hero-scroll svg {
+  display: block;
+  width: 27px;
+  height: 15px;
+  fill: var(--white);
+}
+
+/* ============================================================
+   Divider dots (12×10 circles)
+   ============================================================ */
+.divider-dots {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.divider-dots svg {
+  width: 12px;
+  height: 10px;
+  display: block;
+}
+
+/* ============================================================
+   Projects section  (white, y1437 h3881)
+   ============================================================ */
+.projects {
+  background: var(--white);
+  padding-top: 72px;
+  padding-bottom: 91px;
+}
+
+.projects-title {
+  margin: 0;
+  font: 80px/1.11 var(--font-museo);
+  font-weight: 700;
+  color: var(--purple);
+  text-align: center;
+}
+
+.projects .divider-dots {
+  margin-top: 29px;
+}
+
+.projects .divider-dots circle {
+  fill: var(--purple-deep);
+}
+
+/* --- project bands ----------------------------------------- */
+.band {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.band--first {
+  margin-top: 106px;
+}
+.band--2 {
+  margin-top: 85px;
+}
+.band--3 {
+  margin-top: 95px;
+}
+.band--4 {
+  margin-top: 81px;
+}
+.band--5 {
+  margin-top: 84px;
+}
+
+.band__image {
+  position: relative;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.band__image img {
+  display: block;
+  object-fit: cover;
+}
+
+.band__image--600x400 img {
+  width: 600px;
+  height: 400px;
+}
+.band__image--600x601 img {
+  width: 600px;
+  height: 601px;
+}
+.band__image--600x869 img {
+  width: 600px;
+  height: 869px;
+}
+
+/* big white title laid over the rose image */
+.band__overlay-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font: 120px/1.25 var(--font-din);
+  font-weight: 400;
+  color: var(--white);
+  letter-spacing: 0.1em;
+  text-align: center;
+  pointer-events: none;
+}
+
+.band__text {
+  flex: 0 0 auto;
+}
+
+.band__text--left {
+  width: 304px;
+}
+.band__text--right {
+  width: 294px;
+}
+
+.proj-title {
+  margin: 0;
+  font: 48px/1 var(--font-museo);
+  font-weight: 700;
+  color: var(--purple);
+}
+
+.proj-title--tight {
+  line-height: 0.9;
+}
+
+.proj-title-spacer {
+  display: block;
+  margin: 0;
+  font: 14px/0.9 var(--font-museo);
+  font-weight: 700;
+  color: var(--purple);
+  height: 13px;
+}
+
+.proj-category {
+  margin: 0;
+  font: 15px/1.15 var(--font-museo);
+  font-weight: 700;
+  color: var(--purple);
+}
+
+.proj-paragraph {
+  margin: 0;
+  font: 14px/1.5 var(--font-avenir);
+  color: var(--purple);
+  letter-spacing: 0.05em;
+}
+
+.read-more {
+  display: block;
+  width: fit-content;
+  margin-left: -10px;
+  padding: 0 12px;
+  font: 14px/1.4 var(--font-museo);
+  font-weight: 700;
+  color: var(--purple);
+  transition: color 0.4s ease 0s;
+  white-space: nowrap;
+}
+
+.read-more:hover {
+  color: var(--lavender);
+}
+
+/* ============================================================
+   Info section  (purple #461780, min-h1183)
+   ============================================================ */
+.info {
+  background: var(#ffffff);
+  min-height: 1183px;
+  padding-top: 100px;
+}
+
+.info-title {
+  margin: 0;
+  font: 48px/1.1 var(--font-museo);
+  font-weight: 700;
+  color: var(--white);
+  text-align: center;
+}
+
+.info .divider-dots {
+  margin-top: 22px;
+}
+
+.info .divider-dots circle {
+  fill: var(--white);
+}
+
+.info-address {
+  width: 587px;
+  margin: 29px auto 0;
+  text-align: center;
+  font: 14px/1.8 var(--font-avenir);
+  color: var(--white);
+}
+
+.info-address p {
+  margin: 0;
+}
+
+.info-social {
+  margin-top: 23px;
+  display: flex;
+  justify-content: center;
+  gap: 11px;
+}
+
+.info-social a {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+
+.info-social img {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+}
+
+/* --- contact form ------------------------------------------ */
+.contact-form {
+  width: 529px;
+  margin: 25px 0 0 225px;
+}
+
+.form-field {
+  margin-bottom: 24px;
+}
+
+.form-field--subject {
+  margin-bottom: 24px;
+}
+
+.form-field--message {
+  margin-bottom: 0;
+}
+
+.form-field label {
+  display: block;
+  font: 14px/20px var(--font-avenir);
+  color: var(--white);
+  margin-bottom: 8px;
+}
+
+.form-field .req {
+  margin-left: 3px;
+}
+
+.form-field input,
+.form-field textarea {
+  display: block;
+  width: 100%;
+  border: 2px solid var(--input-border);
+  background: transparent;
+  color: var(--white);
+  font: 14px/1.4 var(--font-avenir);
+  padding: 8px 10px;
+  border-radius: 0;
+}
+
+.form-field input {
+  height: 39px;
+}
+
+.form-field--email input,
+.form-field--subject input {
+  height: 40px;
+}
+
+.form-field--subject label {
+  margin-bottom: 7px;
+}
+
+.form-field textarea {
+  height: 92px;
+  resize: none;
+}
+
+.form-field--message label {
+  margin-bottom: 7px;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.form-submit-row {
+  margin-top: 24px;
+}
+
+.form-submit {
+  display: block;
+  width: 100%;
+  height: 41px;
+  border: 0;
+  background: var(--submit-bg);
+  color: var(--white);
+  font: 16px/1.3 var(--font-open-sans);
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.form-submit:hover {
+  background: rgba(124, 94, 160, 0.4);
+}
+
+.form-success {
+  margin-top: 12px;
+  text-align: center;
+  font: 14px/1.4 var(--font-avenir);
+  color: var(--white);
+}
+
+/* up chevron below the form */
+.info-to-top {
+  display: block;
+  width: 27px;
+  height: 14px;
+  margin: 99px auto 0;
+}
+
+.info-to-top svg {
+  display: block;
+  width: 27px;
+  height: 14px;
+  fill: var(--white);
+  transform: rotate(180deg);
+}
+
+/* ============================================================
+   Footer  (h94, #F7F7F7)
+   ============================================================ */
+.site-footer {
+  background: var(--footer-bg);
+  min-width: 980px;
+  padding-top: 40px;
+  padding-bottom: 36px;
+}
+
+.site-footer p {
+  margin: 0;
+  text-align: center;
+  font: 14px/1.3 var(--font-avenir);
+  color: var(--purple);
+}
+
+.site-footer a {
+  text-decoration: underline;
+}
+
+/* ============================================================
+   Login page (standard UI, adjusted to the site's design)
+   ============================================================ */
+.login-main {
+  min-height: calc(100vh - 231px); /* viewport minus header 137 + footer 94 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+}
+
+.login-card {
+  width: 400px;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: #ffffff;
+  padding: 44px 44px 38px;
+  box-shadow: 0 18px 50px rgba(30, 5, 60, 0.35);
+}
+
+.login-title {
+  margin: 0 0 6px;
+  font: 700 32px/1.2 var(--font-museo);
+  color: var(--purple);
+  text-align: center;
+}
+
+.login-sub {
+  margin: 0 0 26px;
+  font: 14px/1.5 var(--font-avenir);
+  letter-spacing: 0.03em;
+  color: #6f5f8a;
+  text-align: center;
+}
+
+.login-field {
+  margin-bottom: 16px;
+}
+
+.login-field label {
+  display: block;
+  margin-bottom: 6px;
+  font: 14px/1.4 var(--font-avenir);
+  color: var(--purple);
+}
+
+.login-field input {
+  display: block;
+  width: 100%;
+  height: 40px;
+  box-sizing: border-box;
+  border: 2px solid var(--input-border);
+  border-radius: 0;
+  background: transparent;
+  padding: 8px 10px;
+  font: 14px/1.4 var(--font-avenir);
+  color: var(--purple);
+}
+
+.login-field input:focus {
+  outline: none;
+  border-color: var(--purple);
+}
+
+.login-btn {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 0;
+  background: var(--purple);
+  color: #ffffff;
+  font: 700 15px/1 var(--font-museo);
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.login-btn:hover {
+  background: var(--purple-deep);
+}
+
+.login-secondary {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  border: 0;
+  background: transparent;
+  color: var(--purple);
+  font: 14px/1.4 var(--font-avenir);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.login-error {
+  margin: 12px 0 0;
+  font: 13px/1.4 var(--font-avenir);
+  color: #b3261e;
+}
+
+.login-hint {
+  margin: 18px 0 0;
+  font: 12px/1.5 var(--font-avenir);
+  color: #8d7fae;
+  text-align: center;
+}
+
+/* ===== Kas RT — Google Sheet table ===== */
+.sheet-status {
+  text-align: center;
+  color: #e9e9e9;
+  font-family: var(--font-poppins);
+  font-size: 15px;
+  padding: 40px 0 60px;
+}
+.sheet-wrap {
+  width: min(1600px, 100vw - 160px);
+  margin-left: calc(490px - min(800px, 50vw - 80px));
+  margin-top: 10px;
+  overflow-x: auto;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-poppins);
+  font-size: 15px;
+  color: #0a0a0a;
+}
+.sheet-table th,
+.sheet-table td {
+  border: 1px solid #e3e6ea;
+  padding: 10px 12px;
+  text-align: left;
+}
+.sheet-table th { background: #f2f5f8; font-weight: 700; }
+.sheet-table tr:nth-child(even) td { background: #fafbfc; }
+.sheet-table tbody tr:hover td { background: #eef6fb; }
+
+/* ===== Mobile: un-crop the fixed 980px layout (desktop untouched) ===== */
+@media (max-width: 980px) {
+  .section,
+  .site-footer,
+  .hero {
+    min-width: 0;
+  }
+  .container-980 {
+    width: auto;
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+  .hero {
+    height: 560px;
+  }
+  .hero-title {
+    width: auto;
+    margin-top: 150px;
+    font-size: 64px;
+  }
+  .hero-subtitle {
+    width: auto;
+    font-size: 18px;
+  }
+  .projects-title {
+    font-size: 44px;
+  }
+  .info {
+    min-height: 560px;
+  }
+  .info-address {
+    width: auto;
+    max-width: 100%;
+  }
+  .info-address p {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .sheet-wrap {
+    width: 100vw;
+    margin-left: -16px;
+    border-radius: 0;
+  }
+  .sheet-table {
+    min-width: 760px;
+  }
+}
+@media (max-width: 760px) {
+  .anchor-dots {
+    display: none;
+  }
+  .acct {
+    margin-left: 16px;
+  }
+  .acct-label {
+    display: none;
+  }
+}
+
+/* ===== Floating back-to-top (appears after scrolling down) ===== */
+.back-to-top {
+  position: fixed;
+  right: 40px;
+  bottom: 40px;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+  z-index: 40;
+}
+.back-to-top svg {
+  width: 22px;
+  height: 14px;
+  fill: #0a0a0a;
+}
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.back-to-top:hover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+@media (max-width: 760px) {
+  .back-to-top {
+    right: 16px;
+    bottom: 16px;
+  }
+}
