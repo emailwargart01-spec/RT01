@@ -11,7 +11,7 @@ export default function InfoSection() {
 
         <div className="info-address">
           <p>RT01, RW17, &nbsp;Rangkapan Jaya, Pancoran Mas, Depok&nbsp;</p>
-          <p>emailwargart01@gmail.com&nbsp;|&nbsp;081319750367</p>
+          <p>085695463572&nbsp;|&nbsp;081319750367</p>
         </div>
         </div>
     </section>
