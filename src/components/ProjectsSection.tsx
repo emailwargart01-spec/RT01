@@ -129,11 +129,11 @@ const GROUPS: Group[] = [
       },
       {
         letter: "B",
-        slug: "turnamen-bulutangkis",
-        title: "Penyelenggaraan Turnamen Bulutangkis",
+        slug: "turnamen-badminton",
+        title: "Penyelenggaraan Turnamen Badminton",
         bullets: [
           "Jika infrastruktur pembangunan lapangan tercapai program ini adalah kelanjutan dari program tersebut.",
-          "Mengadakan turnamen bulutangkis sebagai sarana mempererat tali silaturahmi, meningkatkan kebersamaan, serta membangun semangat sportivitas antarwarga.",
+          "Mengadakan turnamen badminton sebagai sarana mempererat tali silaturahmi, meningkatkan kebersamaan, serta membangun semangat sportivitas antarwarga.",
           "Mendorong partisipasi aktif masyarakat, khususnya generasi muda, dalam kegiatan olahraga dan kegiatan positif di lingkungan.",
         ],
         note: "Vote dilakukan setelah program infrastruktur tercapai",
