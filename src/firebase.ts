@@ -13,13 +13,13 @@ import { getAuth } from "firebase/auth";
  * no extra setup is needed to log in during local development.
  */
 const firebaseConfig = {
-  apiKey: "AIzaSyDChkYTmrYDmrVbWKBW56QCD6vcW1gK9xg",
-  authDomain: "rt01-b5826.firebaseapp.com",
-  projectId: "rt01-b5826",
-  storageBucket: "rt01-b5826.firebasestorage.app",
-  messagingSenderId: "451718157223",
-  appId: "1:451718157223:web:85dd7a13346394ec7b5c82",
-  measurementId: "G-KPGJ787QPL"
+  apiKey: "AIzaSyCu1D7FIFT7y3DzYN2JKFW54avhGcNVvrc",
+  authDomain: "rt01-web.firebaseapp.com",
+  projectId: "rt01-web",
+  storageBucket: "rt01-web.firebasestorage.app",
+  messagingSenderId: "255406294140",
+  appId: "1:255406294140:web:6ac4f5fb68595bef36f5f9",
+  measurementId: "G-F65TFKLVNG"
 };
 
 export const app = initializeApp(firebaseConfig);
