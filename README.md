@@ -49,6 +49,44 @@ One-time setup:
 `localhost` is an authorized domain by default — nothing else to configure for local dev.
 Wrong credentials show an error on the form; the login card's "Log out" button signs out of Firebase.
 
+## Kas RT data (no API keys)
+
+The Kas RT page reads the ledger from the **static file `public/KAS_RT.csv`**,
+served from the same site — it does **not** call Google Sheets, and there is
+**no API key anywhere** in this repo. Nothing to rotate, nothing to leak.
+
+- `src/lib/kasCsv.ts` parses the spreadsheet-style export: month blocks, the
+  repeated TGL/NO.Bukti/URAIAN headers, stray cells and notes are cleaned up,
+  and missing month titles are inferred from the opening "Saldo bulan …" row.
+- `src/lib/kasStore.ts` loads the CSV and keeps an optional local **draft**
+  (browser `localStorage` only) while editing.
+
+### Edit the table (from the Kas RT page)
+
+1. Log in and open `/kas-rt`.
+2. Click **✎ Edit tabel** — every cell becomes an input, and you can add/delete
+   rows, add a month, or change a month label.
+3. Click **⬇ Simpan & unduh KAS_RT.csv** — the edited file is downloaded to
+   your device. (Changes are also kept in this browser as a draft until then.)
+4. Replace `public/KAS_RT.csv` in the repository with the downloaded file:
+
+   ```bash
+   # from the project folder, after downloading KAS_RT.csv to ~/Downloads
+   cp ~/Downloads/KAS_RT.csv public/KAS_RT.csv
+   git add public/KAS_RT.csv && git commit -m "Update kas RT" && git push
+   ```
+
+   The live site updates after the next deploy. **Buang** discards the draft and
+   goes back to the committed CSV.
+
+You can also edit `public/KAS_RT.csv` directly in Excel / Google Sheets (keep
+the same columns: `TGL, NO.Bukti, URAIAN, PENERIMAAN, PENGELUARAN, SALDO` and a
+`<Bulan> <Tahun>` row per month) — the page re-parses it on every load. The
+parser accepts both `,` and `;` delimiters (Excel in an Indonesian locale).
+
+> ⚠️ Do **not** put secrets (Google API keys, service accounts, tokens) in this
+> repo — anything in `src/` or `public/` ships to every visitor's browser.
+
 ## Structure (Vite + React + TypeScript)
 
 ```
@@ -59,8 +97,12 @@ src/
 ├── components/
 │   ├── chrome.tsx          # logo, nav header, side dots, footer, chevrons
 │   ├── Hero.tsx
+│   ├── KasSection.tsx      # Kas RT table: view + inline editor
 │   ├── ProjectsSection.tsx # the 5 project bands (used by / and /kas-rt)
 │   └── InfoSection.tsx     # info + contact form (on / only)
+├── lib/
+│   ├── kasCsv.ts           # parse/serialise public/KAS_RT.csv
+│   └── kasStore.ts         # fetch the CSV, localStorage draft, download
 ├── pages/
 │   ├── HomePage.tsx        # hero + projects + info (the one page)
 │   ├── KasRtPage.tsx       # protected Kas RT page
@@ -68,3 +110,5 @@ src/
 ├── index.css               # full design system (fonts, colors, layout)
 └── main.tsx
 ```
+
+Kas RT data file: `public/KAS_RT.csv` (static, same origin — no credentials).

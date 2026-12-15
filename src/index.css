@@ -762,39 +762,360 @@ textarea:focus-visible {
   text-align: center;
 }
 
-/* ===== Kas RT — Google Sheet table ===== */
-.sheet-status {
+/* ============================================================
+   Kas RT — ledger table (data from the static public/KAS_RT.csv;
+   no Google Sheets, no API keys)
+   ============================================================ */
+.kas-status {
   text-align: center;
-  color: #e9e9e9;
-  font-family: var(--font-poppins);
-  font-size: 15px;
+  color: #6b7280;
+  font: 16px/1.6 var(--font-avenir), sans-serif;
   padding: 40px 0 60px;
 }
-.sheet-wrap {
-  width: min(1600px, 100vw - 160px);
-  margin-left: calc(490px - min(800px, 50vw - 80px));
-  margin-top: 10px;
-  overflow-x: auto;
-  background: #ffffff;
-  border-radius: 8px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+
+.kas-shell {
+  margin-top: 26px;
 }
-.sheet-table {
+
+.kas-subtitle {
+  margin: 0 0 18px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font: 700 13px/1.5 var(--font-museo), serif;
+  color: #8a92a3;
+}
+
+/* --- banner (draft / warning) ------------------------------------ */
+.kas-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid #c9d9ea;
+  border-left: 4px solid #3b82c4;
+  border-radius: 8px;
+  background: #f2f8fd;
+  font: 14px/1.55 "Open Sans", sans-serif;
+  color: #24425f;
+}
+.kas-banner--warn {
+  border-color: #ecd9b0;
+  border-left-color: #c98a1c;
+  background: #fdf7ea;
+  color: #6b4e12;
+}
+.kas-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* --- toolbar ------------------------------------------------------ */
+.kas-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 0 0 16px;
+}
+.kas-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kas-hint {
+  font: 13px/1.5 "Open Sans", sans-serif;
+  color: #8a92a3;
+}
+
+.kas-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #25557c;
+  color: #ffffff;
+  font: 600 14px/1.2 "Open Sans", sans-serif;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.kas-btn:hover { background: #1c4262; }
+.kas-btn--ghost {
+  background: transparent;
+  color: #25557c;
+  box-shadow: inset 0 0 0 1px #9fb8cc;
+}
+.kas-btn--ghost:hover { background: #eaf2f9; }
+.kas-btn--danger {
+  background: transparent;
+  color: #b3261e;
+  box-shadow: inset 0 0 0 1px #e0b3ae;
+}
+.kas-btn--danger:hover { background: #fbeeed; }
+.kas-btn--small { padding: 6px 11px; font-size: 13px; }
+
+/* --- summary cards ------------------------------------------------- */
+.kas-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 0 0 18px;
+}
+.kas-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px 14px;
+  border: 1px solid #e3e8ee;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 35, 60, 0.07);
+}
+.kas-card-label {
+  font: 600 12px/1.4 "Open Sans", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8a92a3;
+}
+.kas-card-value {
+  font: 700 24px/1.2 var(--font-museo), serif;
+  color: #12324e;
+  font-variant-numeric: tabular-nums;
+}
+.kas-value--in { color: #1d6b3a; }
+.kas-value--out { color: #a13a12; }
+.kas-card-note {
+  font: 12px/1.4 "Open Sans", sans-serif;
+  color: #9aa2b1;
+}
+
+/* --- month navigation ---------------------------------------------- */
+.kas-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+.kas-navbtn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #cdd8e2;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #25557c;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.kas-navbtn:hover { background: #eaf2f9; }
+.kas-select {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #cdd8e2;
+  border-radius: 6px;
+  background: #ffffff;
+  font: 14px/1.2 "Open Sans", sans-serif;
+  color: #12324e;
+}
+.kas-nav-info {
+  font: 13px/1.4 "Open Sans", sans-serif;
+  color: #8a92a3;
+}
+
+/* --- month card ----------------------------------------------------- */
+.kas-month {
+  margin: 0 0 22px;
+  border: 1px solid #e3e8ee;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(15, 35, 60, 0.07);
+  scroll-margin-top: 24px;
+}
+.kas-month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 18px;
+  background: #25557c;
+  color: #ffffff;
+}
+.kas-month-title {
+  margin: 0;
+  font: 700 19px/1.25 var(--font-museo), serif;
+  letter-spacing: 0.02em;
+}
+.kas-month-meta {
+  font: 12px/1.4 "Open Sans", sans-serif;
+  opacity: 0.85;
+}
+.kas-label-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kas-label-edit .kas-input {
+  width: auto;
+  min-width: 104px;
+}
+.kas-month-head .kas-btn--danger {
+  color: #ffd9d6;
+  box-shadow: inset 0 0 0 1px rgba(255, 217, 214, 0.55);
+}
+.kas-month-head .kas-btn--danger:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.kas-scroll { overflow-x: auto; }
+
+/* --- the ledger table ------------------------------------------------ */
+.kas-table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--font-poppins);
-  font-size: 15px;
-  color: #0a0a0a;
+  font: 14px/1.45 "Open Sans", sans-serif;
+  color: #1a2734;
 }
-.sheet-table th,
-.sheet-table td {
-  border: 1px solid #e3e6ea;
-  padding: 10px 12px;
+.kas-table th,
+.kas-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #edf0f4;
   text-align: left;
+  vertical-align: top;
 }
-.sheet-table th { background: #f2f5f8; font-weight: 700; }
-.sheet-table tr:nth-child(even) td { background: #fafbfc; }
-.sheet-table tbody tr:hover td { background: #eef6fb; }
+.kas-table thead th {
+  background: #f4f7fa;
+  font: 700 11.5px/1.35 "Open Sans", sans-serif;
+  letter-spacing: 0.05em;
+  color: #51607b;
+  border-bottom: 1px solid #dde4ec;
+  white-space: nowrap;
+}
+.kas-th-sub {
+  font-weight: 400;
+  color: #8a92a3;
+}
+.kas-th-tgl { width: 46px; }
+.kas-th-uraian { width: auto; }
+.kas-table td.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.kas-table .kas-tgl,
+.kas-table .kas-bukti {
+  white-space: nowrap;
+  color: #51607b;
+}
+.kas-uraian { max-width: 420px; }
+.kas-saldo { font-weight: 700; }
+
+.kas-row--saldo td {
+  background: #eef6fd;
+  font-weight: 700;
+  color: #12324e;
+}
+.kas-row--note td {
+  background: #fdf8ec;
+  color: #7a6420;
+  font-style: italic;
+  font-size: 13px;
+}
+.kas-table tbody tr:hover td { background: #f6fafd; }
+.kas-row--saldo:hover td { background: #e5f0fa !important; }
+
+.kas-row--total td {
+  padding: 10px;
+  background: #f4f7fa;
+  border-top: 2px solid #cdd8e2;
+  border-bottom: 0;
+  font: 700 13.5px/1.4 "Open Sans", sans-serif;
+  color: #12324e;
+  white-space: nowrap;
+}
+.kas-foot-hint {
+  font-weight: 400;
+  color: #8a92a3;
+}
+.kas-empty-row {
+  text-align: center !important;
+  color: #8a92a3;
+  font-style: italic;
+  padding: 14px 10px !important;
+}
+
+/* --- edit inputs ------------------------------------------------------ */
+.kas-input {
+  width: 100%;
+  min-width: 70px;
+  padding: 5px 8px;
+  border: 1px solid #c6d2de;
+  border-radius: 4px;
+  background: #ffffff;
+  font: 13.5px/1.35 "Open Sans", sans-serif;
+  color: #1a2734;
+}
+.kas-input:focus-visible {
+  outline: 2px solid #6ec8fc;
+  outline-offset: 0;
+  border-color: #6ec8fc;
+}
+.kas-input--num {
+  width: 112px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.kas-input--tgl { width: 52px; min-width: 0; }
+.kas-input--bukti { width: 72px; min-width: 0; }
+.kas-input--label { width: 150px; }
+.kas-cell-actions { width: 38px; text-align: center !important; }
+.kas-iconbtn {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #b3261e;
+  font-size: 13px;
+  cursor: pointer;
+}
+.kas-iconbtn:hover { background: #fbeeed; }
+
+.kas-month-foot {
+  padding: 10px 14px;
+  border-top: 1px solid #edf0f4;
+  background: #fbfcfd;
+}
+.kas-addmonth {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 10px;
+}
+
+/* --- toast ------------------------------------------------------------ */
+.kas-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 60;
+  max-width: min(680px, calc(100vw - 32px));
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: #1e3a52;
+  color: #ffffff;
+  font: 14px/1.5 "Open Sans", sans-serif;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
 
 /* ===== Mobile: un-crop the fixed 980px layout (desktop untouched) ===== */
 @media (max-width: 980px) {
@@ -834,13 +1155,17 @@ textarea:focus-visible {
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .sheet-wrap {
-    width: 100vw;
-    margin-left: -16px;
-    border-radius: 0;
+  .kas-summary {
+    grid-template-columns: 1fr;
   }
-  .sheet-table {
-    min-width: 760px;
+  .kas-scroll {
+    margin: 0 -1px;
+  }
+  .kas-table {
+    min-width: 640px;
+  }
+  .kas-uraian {
+    max-width: 260px;
   }
 }
 @media (max-width: 760px) {
