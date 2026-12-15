@@ -51,9 +51,20 @@ Wrong credentials show an error on the form; the login card's "Log out" button s
 
 ## Kas RT data (no API keys)
 
-The Kas RT page reads the ledger from the **static file `public/KAS_RT.csv`**,
-served from the same site — it does **not** call Google Sheets, and there is
-**no API key anywhere** in this repo. Nothing to rotate, nothing to leak.
+The Kas RT page reads the ledger from the **static file `public/KAS_RT.csv`**
+and the extra info sheet from **`public/info.csv`**, both served from the same
+site — it does **not** call Google Sheets, and there is **no API key anywhere**
+in this repo. Nothing to rotate, nothing to leak.
+
+- **The page opens on the latest month** (the last month block in
+  `public/KAS_RT.csv`, currently Desember 2026). Use the **month dropdown** or
+  the ‹ › buttons to view any other month.
+- **`public/info.csv`** is shown as a second read-only table under the ledger:
+  title, "Saldo Kas Terakhir" lines, then one table per section
+  (`PENGELUARAN`, `Tugas pembayaran`, `HUTANG`, …). Edit it in the repo (or in
+  Excel) — columns used: `No` (col A), `Uraian` (col B), `Jumlah` (col G),
+  `Cashbon` (col H), `Keterangan` (col I); a row with text only starts a new
+  section, a `TOTAL …` row closes it.
 
 - `src/lib/kasCsv.ts` parses the spreadsheet-style export: month blocks, the
   repeated TGL/NO.Bukti/URAIAN headers, stray cells and notes are cleaned up,
@@ -64,7 +75,8 @@ served from the same site — it does **not** call Google Sheets, and there is
 ### Edit the table (from the Kas RT page)
 
 1. Log in and open `/kas-rt`.
-2. Click **✎ Edit tabel** — every cell becomes an input, and you can add/delete
+2. Pick the month you want (the page starts on the latest one), then click
+   **✎ Edit tabel** — every cell becomes an input, and you can add/delete
    rows, add a month, or change a month label.
 3. Click **⬇ Simpan & unduh KAS_RT.csv** — the edited file is downloaded to
    your device. (Changes are also kept in this browser as a draft until then.)
@@ -102,7 +114,8 @@ src/
 │   └── InfoSection.tsx     # info + contact form (on / only)
 ├── lib/
 │   ├── kasCsv.ts           # parse/serialise public/KAS_RT.csv
-│   └── kasStore.ts         # fetch the CSV, localStorage draft, download
+│   ├── infoCsv.ts          # parse public/info.csv (info sheet)
+│   └── kasStore.ts         # fetch the CSVs, localStorage draft, download
 ├── pages/
 │   ├── HomePage.tsx        # hero + projects + info (the one page)
 │   ├── KasRtPage.tsx       # protected Kas RT page
@@ -111,4 +124,4 @@ src/
 └── main.tsx
 ```
 
-Kas RT data file: `public/KAS_RT.csv` (static, same origin — no credentials).
+Kas RT data files: `public/KAS_RT.csv` (ledger) and `public/info.csv` (info sheet) — static, same origin, no credentials.

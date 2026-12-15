@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { DividerDots } from "./chrome";
 import {
   MONTH_FULL,
@@ -13,9 +13,11 @@ import {
   type KasReport,
   type KasRow,
 } from "../lib/kasCsv";
+import { isEmptyInfoSheet, type InfoSheet } from "../lib/infoCsv";
 import {
   clearDraft,
   downloadKasCsv,
+  fetchInfoCsv,
   fetchKasCsv,
   formatAmount,
   loadDraft,
@@ -294,6 +296,88 @@ function MonthCard({
 }
 
 /* ------------------------------------------------------------------ */
+/* info.csv table (read-only, updated in the repository)               */
+/* ------------------------------------------------------------------ */
+
+function fmtAmount(raw: string): string {
+  return raw.trim() === "" ? "" : formatAmount(toAmount(raw));
+}
+
+function InfoTable({ sheet }: { sheet: InfoSheet }) {
+  return (
+    <div className="info-block">
+      {sheet.title !== "" && <h3 className="info-title">{sheet.title}</h3>}
+
+      {sheet.preamble.length > 0 && (
+        <div className="info-preamble">
+          {sheet.preamble.map((row, i) => (
+            <div className="info-kv" key={i}>
+              <span className="info-kv-label">{row.uraian}</span>
+              {row.jumlah !== "" && <span className="info-kv-value">{fmtAmount(row.jumlah)}</span>}
+              {row.cashbon !== "" && <span className="info-kv-value">{fmtAmount(row.cashbon)}</span>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {sheet.groups.map((group, gi) => {
+        const rows = group.rows;
+        const hasJumlah = rows.some((r) => r.jumlah !== "");
+        const hasCashbon = group.cashbonLabel !== "" || rows.some((r) => r.cashbon !== "");
+        const hasKet = rows.some((r) => r.keterangan !== "");
+        const columns = 2 + (hasJumlah ? 1 : 0) + (hasCashbon ? 1 : 0) + (hasKet ? 1 : 0);
+
+        return (
+          <article className="kas-month info-group" key={gi}>
+            {group.title !== "" && (
+              <header className="kas-month-head">
+                <h4 className="kas-month-title info-group-title">{group.title}</h4>
+              </header>
+            )}
+            <div className="kas-scroll">
+              <table className="kas-table info-table">
+                <thead>
+                  <tr>
+                    <th className="kas-th-tgl">NO</th>
+                    <th className="kas-th-uraian">URAIAN</th>
+                    {hasJumlah && <th className="num">JUMLAH</th>}
+                    {hasCashbon && <th className="num">{group.cashbonLabel !== "" ? group.cashbonLabel : "CASHBON"}</th>}
+                    {hasKet && <th>KETERANGAN</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row, ri) => {
+                    const isTotal = row.kind === "total";
+                    return (
+                      <tr key={ri} className={isTotal ? "kas-row--saldo" : undefined}>
+                        <td className="kas-tgl">{isTotal ? "" : row.no}</td>
+                        <td className="kas-uraian">{row.uraian}</td>
+                        {hasJumlah && (
+                          <td className="num">{isTotal ? fmtAmount(row.jumlah) || "—" : fmtAmount(row.jumlah)}</td>
+                        )}
+                        {hasCashbon && <td className="num">{fmtAmount(row.cashbon)}</td>}
+                        {hasKet && <td className="info-ket">{row.keterangan}</td>}
+                      </tr>
+                    );
+                  })}
+                  {rows.length === 0 && (
+                    <tr>
+                      <td colSpan={columns} className="kas-empty-row">
+                        Belum ada isi.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Kas RT section                                                      */
 /* ------------------------------------------------------------------ */
 
@@ -304,8 +388,10 @@ export default function KasSection() {
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [info, setInfo] = useState<InfoSheet | null>(null);
+  const [infoFailed, setInfoFailed] = useState(false);
 
-  // Load the static CSV (always) and any local draft (this browser only).
+  // Load the static CSVs (always) and any local draft (this browser only).
   useEffect(() => {
     const stored = loadDraft();
     if (stored) setDraft(stored);
@@ -320,6 +406,14 @@ export default function KasSection() {
         if ((err as { name?: string }).name === "AbortError") return;
         setStatus("error");
       });
+    fetchInfoCsv(ctrl.signal)
+      .then((sheet) => {
+        if (!isEmptyInfoSheet(sheet)) setInfo(sheet);
+      })
+      .catch((err: unknown) => {
+        if ((err as { name?: string }).name === "AbortError") return;
+        setInfoFailed(true);
+      });
     return () => ctrl.abort();
   }, []);
 
@@ -331,13 +425,19 @@ export default function KasSection() {
   }, [notice]);
 
   const view = draft ?? base;
+  const months = view?.months ?? [];
+  const count = months.length;
 
-  // Keep the month selector valid when months are removed.
+  // Default view = the LATEST month (the last one in the CSV, e.g. Desember 2026).
+  const activeIdx =
+    count === 0 ? -1 : selectedIdx === null ? count - 1 : Math.min(Math.max(selectedIdx, 0), count - 1);
+  const activeMonth = activeIdx >= 0 ? months[activeIdx] : null;
+  const activeTotals = activeMonth !== null ? monthTotals(activeMonth) : null;
+
+  // Keep the selection valid when months are removed.
   useEffect(() => {
-    if (selectedIdx !== null && view !== null && selectedIdx >= view.months.length) {
-      setSelectedIdx(null);
-    }
-  }, [view, selectedIdx]);
+    if (selectedIdx !== null && count > 0 && selectedIdx > count - 1) setSelectedIdx(null);
+  }, [selectedIdx, count]);
 
   /** Apply an edit to the draft (created from the base CSV if needed). */
   const update = useCallback(
@@ -402,25 +502,25 @@ export default function KasSection() {
 
   const deleteMonth = useCallback(
     (monthIdx: number) => {
-      const label = view?.months[monthIdx]?.label ?? "";
+      const label = months[monthIdx]?.label ?? "";
       if (!window.confirm(`Hapus bulan "${label}" beserta semua barisnya?`)) return;
       update((d) => {
         d.months.splice(monthIdx, 1);
       });
     },
-    [update, view],
+    [update, months],
   );
 
   const addMonth = useCallback(() => {
+    const newIdx = count;
     update((d) => {
       const last = d.months[d.months.length - 1];
-      const nextLabel = last
-        ? (bumpMonthLabel(last.label) ?? "")
-        : "";
+      const nextLabel = last ? (bumpMonthLabel(last.label) ?? "") : "";
       const fallback = `${MONTH_FULL[0]} ${new Date().getFullYear()}`;
       d.months.push({ label: nextLabel !== "" ? nextLabel : fallback, rows: [] });
     });
-  }, [update]);
+    setSelectedIdx(newIdx);
+  }, [update, count]);
 
   const startEdit = () => {
     if (view === null) return;
@@ -448,40 +548,13 @@ export default function KasSection() {
     );
   };
 
-  const goToMonth = (idx: number) => {
-    setSelectedIdx(idx);
-    document.getElementById(`kas-month-${idx}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  const goToMonth = (idx: number) => setSelectedIdx(idx);
 
   const stepMonth = (dir: -1 | 1) => {
-    if (view === null) return;
-    const count = view.months.length;
-    if (count === 0) return;
-    const from = selectedIdx ?? (dir > 0 ? -1 : count);
-    const next = Math.min(count - 1, Math.max(0, from + dir));
-    if (next === selectedIdx) return;
-    goToMonth(next);
+    if (count === 0 || activeIdx < 0) return;
+    const next = Math.min(count - 1, Math.max(0, activeIdx + dir));
+    if (next !== activeIdx) setSelectedIdx(next);
   };
-
-  const summary = useMemo(() => {
-    if (view === null) return null;
-    let masuk = 0;
-    let keluar = 0;
-    let lastSaldo = "";
-    let lastLabel = "";
-    let rows = 0;
-    for (const m of view.months) {
-      const t = monthTotals(m);
-      masuk += t.masuk;
-      keluar += t.keluar;
-      rows += m.rows.length;
-      if (t.saldoAkhir !== "") {
-        lastSaldo = t.saldoAkhir;
-        lastLabel = m.label;
-      }
-    }
-    return { masuk, keluar, lastSaldo, lastLabel, rows };
-  }, [view]);
 
   return (
     <section className="projects section" id="projects">
@@ -500,7 +573,6 @@ export default function KasSection() {
           )
         ) : (
           <div className="kas-shell">
-            {view.heading !== "" && <p className="kas-subtitle">{view.heading}</p>}
 
             {status === "error" && (
               <div className="kas-banner kas-banner--warn" role="alert">
@@ -548,108 +620,84 @@ export default function KasSection() {
                   </>
                 ) : (
                   <>
-                    <button type="button" className="kas-btn" onClick={startEdit}>
-                      ✎ Edit tabel
-                    </button>
                     <button type="button" className="kas-btn kas-btn--ghost" onClick={onDownload}>
                       ⬇ Unduh KAS_RT.csv
                     </button>
                   </>
                 )}
               </div>
-              <span className="kas-hint">
-                {editing
-                  ? "Mode edit — perubahan hanya tersimpan di browser ini sampai Anda commit file CSV-nya."
-                  : "Sumber data: public/KAS_RT.csv — tanpa API key."}
-              </span>
             </div>
 
-            {summary !== null && (
-              <div className="kas-summary">
-                <div className="kas-card">
-                  <span className="kas-card-label">Saldo terakhir</span>
-                  <span className="kas-card-value">
-                    {summary.lastSaldo !== "" ? formatAmount(toAmount(summary.lastSaldo)) : "—"}
-                  </span>
-                  <span className="kas-card-note">{summary.lastLabel}</span>
-                </div>
-                <div className="kas-card">
-                  <span className="kas-card-label">Total pemasukan</span>
-                  <span className="kas-card-value kas-value--in">{formatAmount(summary.masuk)}</span>
-                  <span className="kas-card-note">semua bulan · kolom PENERIMAAN</span>
-                </div>
-                <div className="kas-card">
-                  <span className="kas-card-label">Total pengeluaran</span>
-                  <span className="kas-card-value kas-value--out">{formatAmount(summary.keluar)}</span>
-                  <span className="kas-card-note">semua bulan · kolom PENGELUARAN</span>
-                </div>
-              </div>
-            )}
-
-            {view.months.length > 0 && (
-              <div className="kas-nav">
-                <button
-                  type="button"
-                  className="kas-navbtn"
-                  aria-label="Bulan sebelumnya"
-                  onClick={() => stepMonth(-1)}
-                >
-                  ‹
-                </button>
-                <select
-                  className="kas-select"
-                  aria-label="Lompat ke bulan"
-                  value={selectedIdx === null ? "" : String(selectedIdx)}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    if (value !== "") goToMonth(Number(value));
-                  }}
-                >
-                  <option value="" disabled>
-                    — Pilih bulan ({view.months.length} bulan) —
-                  </option>
-                  {view.months.map((m, i) => (
-                    <option key={i} value={i}>
-                      {m.label}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  className="kas-navbtn"
-                  aria-label="Bulan berikutnya"
-                  onClick={() => stepMonth(1)}
-                >
-                  ›
-                </button>
-                {summary !== null && (
+            {count > 0 && activeMonth !== null && activeTotals !== null ? (
+              <>
+                <div className="kas-nav">
+                  <button
+                    type="button"
+                    className="kas-navbtn"
+                    aria-label="Bulan sebelumnya"
+                    onClick={() => stepMonth(-1)}
+                    disabled={activeIdx <= 0}
+                  >
+                    ‹
+                  </button>
+                  <select
+                    className="kas-select"
+                    aria-label="Pilih bulan"
+                    value={String(activeIdx)}
+                    onChange={(e) => goToMonth(Number(e.target.value))}
+                  >
+                    {months.map((m, i) => (
+                      <option key={i} value={i}>
+                        {m.label}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="kas-navbtn"
+                    aria-label="Bulan berikutnya"
+                    onClick={() => stepMonth(1)}
+                    disabled={activeIdx >= count - 1}
+                  >
+                    ›
+                  </button>
                   <span className="kas-nav-info">
-                    {view.months.length} bulan · {summary.rows} baris
+                    Bulan ke-{activeIdx + 1} dari {count} · {activeMonth.rows.length} baris
                   </span>
+                </div>
+
+                <MonthCard
+                  key={activeIdx}
+                  index={activeIdx}
+                  month={activeMonth}
+                  editing={editing}
+                  onPatchRow={patchRow}
+                  onDeleteRow={deleteRow}
+                  onAddRow={addRow}
+                  onPatchLabel={patchLabel}
+                  onDeleteMonth={deleteMonth}
+                />
+
+                {editing && (
+                  <div className="kas-addmonth">
+                    <button type="button" className="kas-btn kas-btn--ghost" onClick={addMonth}>
+                      + Tambah bulan
+                    </button>
+                  </div>
                 )}
-              </div>
+              </>
+            ) : (
+              <p className="kas-status">
+                Belum ada bulan di <code>KAS_RT.csv</code>. Klik <strong>✎ Edit tabel</strong> lalu{" "}
+                <strong>+ Tambah bulan</strong> untuk mulai mengisi.
+              </p>
             )}
 
-            {view.months.map((month, i) => (
-              <MonthCard
-                key={i}
-                index={i}
-                month={month}
-                editing={editing}
-                onPatchRow={patchRow}
-                onDeleteRow={deleteRow}
-                onAddRow={addRow}
-                onPatchLabel={patchLabel}
-                onDeleteMonth={deleteMonth}
-              />
-            ))}
-
-            {editing && (
-              <div className="kas-addmonth">
-                <button type="button" className="kas-btn kas-btn--ghost" onClick={addMonth}>
-                  + Tambah bulan
-                </button>
-              </div>
+            {info !== null && <InfoTable sheet={info} />}
+            {infoFailed && info === null && (
+              <p className="kas-status">
+                <code>public/info.csv</code> tidak dapat dimuat.
+              </p>
             )}
           </div>
         )}

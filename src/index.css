@@ -916,6 +916,11 @@ textarea:focus-visible {
   cursor: pointer;
 }
 .kas-navbtn:hover { background: #eaf2f9; }
+.kas-navbtn:disabled {
+  color: #b9c4cf;
+  background: #f6f8fa;
+  cursor: default;
+}
 .kas-select {
   height: 36px;
   padding: 0 10px;
@@ -924,6 +929,7 @@ textarea:focus-visible {
   background: #ffffff;
   font: 14px/1.2 "Open Sans", sans-serif;
   color: #12324e;
+  min-width: 200px;
 }
 .kas-nav-info {
   font: 13px/1.4 "Open Sans", sans-serif;
@@ -1101,6 +1107,59 @@ textarea:focus-visible {
   padding: 4px 0 10px;
 }
 
+/* --- info.csv block (read-only sheet under the ledger) ------------------ */
+.info-block {
+  margin-top: 40px;
+  padding-top: 30px;
+  border-top: 1px solid #e3e8ee;
+}
+.info-title {
+  margin: 0 0 14px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font: 700 15px/1.4 var(--font-museo), serif;
+  color: #25557c;
+}
+.info-preamble {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.info-kv {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 12px 16px;
+  border: 1px solid #e3e8ee;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 35, 60, 0.07);
+}
+.info-kv-label {
+  font: 600 15px/1.4 var(--font-museo), serif;
+  color: #12324e;
+}
+.info-kv-value {
+  font: 700 20px/1.2 var(--font-museo), serif;
+  color: #12324e;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.info-group { margin-bottom: 18px; }
+.info-group-title { font-size: 17px; }
+.info-table .kas-uraian { max-width: 360px; }
+.info-table .info-ket {
+  font-size: 13px;
+  color: #51607b;
+  line-height: 1.45;
+  max-width: 300px;
+}
+.info-kv + .info-kv { margin-top: 0; }
+
 /* --- toast ------------------------------------------------------------ */
 .kas-toast {
   position: fixed;
@@ -1154,9 +1213,6 @@ textarea:focus-visible {
   .info-address p {
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-  .kas-summary {
-    grid-template-columns: 1fr;
   }
   .kas-scroll {
     margin: 0 -1px;

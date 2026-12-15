@@ -12,9 +12,12 @@
  */
 
 import { type KasReport, parseKasCsv, serializeKasCsv } from "./kasCsv";
+import { type InfoSheet, parseInfoCsv } from "./infoCsv";
 
 /** Same-origin path of the ledger file (lives in public/, copied to the site root at build). */
 export const KAS_CSV_URL = "/KAS_RT.csv";
+/** Same-origin path of the info sheet shown under the ledger. */
+export const INFO_CSV_URL = "/info.csv";
 
 const DRAFT_KEY = "kasrt.draft.v1";
 
@@ -22,6 +25,12 @@ export async function fetchKasCsv(signal?: AbortSignal): Promise<KasReport> {
   const res = await fetch(KAS_CSV_URL, { signal, cache: "no-cache" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return parseKasCsv(await res.text());
+}
+
+export async function fetchInfoCsv(signal?: AbortSignal): Promise<InfoSheet> {
+  const res = await fetch(INFO_CSV_URL, { signal, cache: "no-cache" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return parseInfoCsv(await res.text());
 }
 
 /* ---------------- localStorage draft ---------------- */
