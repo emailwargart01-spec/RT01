@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { isAuthed, isReady, login, logout, subscribe } from "../auth";
+import { consumeRevokedNotice } from "../lib/deviceSession";
 
 /**
  * Standard login UI, styled to match the site.
@@ -17,6 +18,13 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [revokedMsg, setRevokedMsg] = useState(false);
+
+  // If this browser was signed out from another device (Devices page),
+  // say so once instead of leaving the user wondering why they got logged out.
+  useEffect(() => {
+    if (consumeRevokedNotice()) setRevokedMsg(true);
+  }, []);
 
   useEffect(
     () =>
@@ -80,6 +88,12 @@ export default function LoginPage() {
       <form className="login-card" onSubmit={onSubmit}>
         <h2 className="login-title">Log in</h2>
         <p className="login-sub">Sign in to open the protected Kas RT page.</p>
+
+        {revokedMsg && (
+          <p className="login-revoked" role="status">
+            This device was signed out from another device. Sign in again to continue.
+          </p>
+        )}
 
         <div className="login-field">
           <label htmlFor="login-email">Email</label>

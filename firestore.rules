@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// RT01 — Firestore security rules.
+//
+// Firestore stores each account's signed-in device list under
+//   users/{uid}/devices/{deviceId}
+// (written by the /devices feature — see src/lib/deviceSession.ts).
+//
+// Every signed-in user can only read and write their OWN device list.
+// Everything else in the database is locked.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid}/devices/{deviceId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Deny everything that is not explicitly allowed above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

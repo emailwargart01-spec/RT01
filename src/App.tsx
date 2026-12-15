@@ -4,6 +4,7 @@ import { AnchorDots, BackToTop, Footer, Header } from "./components/chrome";
 import HomePage from "./pages/HomePage";
 import KasRtPage from "./pages/KasRtPage";
 import LoginPage from "./pages/LoginPage";
+import DevicesPage from "./pages/DevicesPage";
 
 /**
  * Shared chrome:
@@ -47,6 +48,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/kas-rt" element={<KasRtPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/devices" element={<DevicesPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

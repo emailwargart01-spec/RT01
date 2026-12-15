@@ -156,6 +156,19 @@ const ACCT_CSS = `
   color: #333333;
 }
 .acct-logout:hover { background: #f4f0fa; color: var(--purple); }
+.acct-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  font-family: var(--font-museo);
+  font-size: 14px;
+  color: #333333;
+}
+.acct-item:hover { background: #f4f0fa; color: var(--purple); }
+.acct-item svg { flex: none; }
 `;
 
 export function Header() {
@@ -239,6 +252,30 @@ export function Header() {
               {menuOpen && (
                 <div className="acct-menu">
                   {email && <div className="acct-menu-email">{email}</div>}
+                  <Link
+                    className="acct-item"
+                    to="/devices"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8" />
+                      <path d="M10 19v-3.96 3.15" />
+                      <path d="M7 19h5" />
+                      <rect width="6" height="10" x="16" y="12" rx="2" />
+                    </svg>
+                    Devices
+                  </Link>
                   <button
                     type="button"
                     className="acct-logout"

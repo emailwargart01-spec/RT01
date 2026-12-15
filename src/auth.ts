@@ -10,10 +10,15 @@ import {
   type User,
 } from "firebase/auth";
 import { auth, isConfigured } from "./firebase";
+import { endSession, startSession } from "./lib/deviceSession";
 
 let user: User | null = null;
 let ready = false;
 const listeners = new Set<() => void>();
+
+// True while a sign-in attempt is in flight — tells the auth-state handler
+// that this is a NEW sign-in (new device row) versus a restored session.
+let signingIn = false;
 
 // Firebase tells us whenever the signed-in user changes
 // (login, logout, or a restored session on page reload).
@@ -21,6 +26,17 @@ onAuthStateChanged(auth, (next) => {
   user = next;
   ready = true;
   listeners.forEach((listener) => listener());
+
+  if (next) {
+    // Remember which browsers are signed in to this account (see lib/deviceSession.ts).
+    const fresh = signingIn;
+    signingIn = false;
+    void startSession(next, { newDevice: fresh });
+  } else {
+    // Session ended (logout, or removed from another device): forget this browser's row.
+    signingIn = false;
+    void endSession();
+  }
 });
 
 /** Subscribe to sign-in/sign-out changes (React components use this). */
@@ -56,9 +72,11 @@ export async function login(email: string, password: string): Promise<LoginResul
     };
   }
   try {
+    signingIn = true;
     await signInWithEmailAndPassword(auth, email, password);
     return { ok: true };
   } catch (err) {
+    signingIn = false;
     const code = (err as { code?: string }).code ?? "";
     switch (code) {
       case "auth/invalid-api-key":
@@ -89,6 +107,9 @@ export async function login(email: string, password: string): Promise<LoginResul
 
 export async function logout(): Promise<void> {
   try {
+    // Remove this browser from the account's device list while still
+    // authenticated (Firestore rules need the token), then sign out.
+    await endSession();
     await firebaseSignOut(auth);
   } catch {
     /* ignore — the local session is gone either way */

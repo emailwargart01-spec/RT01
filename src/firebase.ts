@@ -1,5 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
 /**
  * ⚠️ YOUR Firebase project config — this is the only file you need to fill in.
@@ -24,6 +25,8 @@ const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+/** Firestore keeps the per-account device list (users/{uid}/devices). */
+export const db = getFirestore(app);
 
 /** False until the placeholder values above are replaced with real ones. */
 export const isConfigured = !firebaseConfig.apiKey.startsWith("PASTE_YOUR");

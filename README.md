@@ -20,6 +20,7 @@ Open the printed URL (e.g. `http://localhost:5173`).
 | `/`           | **One single page** — Hero (Home) + Projects + Info, all merged    |
 | `/kas-rt`     | **Kas RT** — separate page (duplicate of the Projects content), 🔒 **login required** |
 | `/login`      | Log in screen (standard UI, styled to the site)                   |
+| `/devices`    | **Devices** — account security: which browsers are signed in, per-device sign out, 🔒 **login required** |
 
 Navigation:
 
@@ -27,6 +28,8 @@ Navigation:
   (the fixed dot menu on the right does the same, with scroll-spy like the original).
 - **Kas RT** — opens the separate protected page (redirects to `/login` when signed out).
 - **Log out** — appears in the nav whenever you are signed in (also on the login card).
+- **Devices** — in the account menu when signed in; lists the browsers signed in to
+  this account and lets you sign any of them out (see the Devices section below).
 
 ## Login (Firebase Auth)
 
@@ -48,6 +51,40 @@ One-time setup:
 
 `localhost` is an authorized domain by default — nothing else to configure for local dev.
 Wrong credentials show an error on the form; the login card's "Log out" button signs out of Firebase.
+
+## Devices (which browsers are signed in)
+
+Every successful login registers that browser under the account's **Devices** list
+(link in the account menu, top right → `/devices`). Each row shows a friendly label
+inferred from the browser's user-agent — e.g. **Chrome on Windows**, **Chrome on Android** —
+plus *Last active* and *Signed in* times. **Sign out** on another row removes it, and
+that browser is signed out of the account within about a minute (immediately if it is open).
+
+How it works:
+
+| File | Role |
+| --- | --- |
+| `src/lib/deviceInfo.ts` | user-agent (＋ User-Agent Client Hints) → label / OS / device type |
+| `src/lib/deviceSession.ts` | register row, heartbeat, list, remove → sign out |
+| `src/pages/DevicesPage.tsx` | the `/devices` page |
+
+Rows live in **Firestore**, one document per signed-in browser:
+`users/{uid}/devices/{deviceId}` — no secrets involved; the Firebase web config in
+`src/firebase.ts` is public by design and Firestore security rules restrict each
+account to its own documents.
+
+### One-time setup (Firebase Console)
+
+1. **Build → Firestore Database → Create database** → choose a location → **Production mode**.
+2. Open the **Rules** tab, replace the rules with the contents of `firestore.rules`
+   in this repo (each user can only read/write `users/{their-uid}/devices/*`, everything
+   else is denied), then **Publish**.
+   (Or deploy from the CLI: `npx firebase deploy --only firestore:rules` — `firebase.json`
+   points at `firestore.rules`.)
+3. Done — log in on two browsers/devices and open `/devices` to see both.
+
+Until Firestore is set up, login and Kas RT keep working as before; the Devices list
+just shows a notice telling you to create the database / publish the rules.
 
 ## Kas RT data (no API keys)
 
@@ -115,10 +152,13 @@ src/
 ├── lib/
 │   ├── kasCsv.ts           # parse/serialise public/KAS_RT.csv
 │   ├── infoCsv.ts          # parse public/info.csv (info sheet)
-│   └── kasStore.ts         # fetch the CSVs, localStorage draft, download
+│   ├── kasStore.ts         # fetch the CSVs, localStorage draft, download
+│   ├── deviceInfo.ts       # user-agent → "Chrome on Windows" etc.
+│   └── deviceSession.ts    # per-account device list in Firestore + heartbeat
 ├── pages/
 │   ├── HomePage.tsx        # hero + projects + info (the one page)
 │   ├── KasRtPage.tsx       # protected Kas RT page
+│   ├── DevicesPage.tsx     # /devices — signed-in browsers, per-device sign out
 │   └── LoginPage.tsx
 ├── index.css               # full design system (fonts, colors, layout)
 └── main.tsx
