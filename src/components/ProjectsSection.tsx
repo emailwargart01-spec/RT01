@@ -178,7 +178,7 @@ function ProgramImage({ slug, alt }: { slug: string; alt: string }) {
           <circle cx="9" cy="10" r="1.6" />
           <path d="m5 19 5-5 3 3 3-3 4 4" />
         </svg>
-        <span className="plan-ph-title">Foto belum tersedia</span>
+        <span className="plan-ph-title">Complete The Progress to Unclock</span>
         <code className="plan-ph-name">
           public/images/projects/{slug}.webp
         </code>
